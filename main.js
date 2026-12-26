@@ -50,23 +50,26 @@ const MONTHS = [
  * @returns A hash tag as a string.
  */
 const hashtag = (state, county) =>
-  // Flat map the combination of the starting portion of the tag,
-  // the county name, and the state name. Do it flat because each
-  // component piece may also be split into pieces, and what we
-  // want at the end is a single-dimension array.
-  ["#WeatherAlertFor", county, state]
-    .flatMap((s) =>
-      // If the part (county or state name) has spaces in it,
-      // split along the spaces and process each one.
-      s.split(" ").map((part) =>
-        // Uppercase the first letter.
-        `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`
-          // Then remove any non-alphabetic characters.
-          .replace(/[^a-zA-Z]/g, ""),
-      ),
-    )
-    // And then smoosh it all together with no spaces in between.
-    .join("");
+  // Start with a # symbol, of course!
+  `#${
+    // Flat map the combination of the starting portion of the tag,
+    // the county name, and the state name. Do it flat because each
+    // component piece may also be split into pieces, and what we
+    // want at the end is a single-dimension array.
+    ["WeatherAlertFor", county, state]
+      .flatMap((s) =>
+        // If the part (county or state name) has spaces in it,
+        // split along the spaces and process each one.
+        s.split(" ").map((part) =>
+          // Uppercase the first letter.
+          `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`
+            // Then remove any non-alphabetic characters.
+            .replace(/[^a-zA-Z]/g, ""),
+        ),
+      )
+      // And then smoosh it all together with no spaces in between.
+      .join("")
+  }`;
 
 /**
  * Parse an ISO8601 datetime string into a normalized human-readable
@@ -189,7 +192,7 @@ const main = async () => {
   // Open a websocket to the AT Jetstream. We'll use the Bluesky
   // relays by default because they're simplest.
   const socket = new WebSocket(
-    `wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?dids=${process.env.AT_POST_AS_DID}&collections=${process.env.AT_COLLECTION}&kinds=commit`,
+    `wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?dids=${process.env.AT_ALERT_SOURCE_DID}&collections=${process.env.AT_ALERT_SOURCE_COLLECTION}&kinds=commit`,
   );
 
   socket.addEventListener("message", (event) => {

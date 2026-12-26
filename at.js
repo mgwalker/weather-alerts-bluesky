@@ -3,7 +3,7 @@ process.loadEnvFile();
 const PDS = process.env.AT_PDS;
 const HANDLE = process.env.AT_HANDLE;
 const PASSWORD = process.env.AT_PASSWORD;
-const COLLECTION = process.env.AT_COLLECTION;
+const COLLECTION = "app.bsky.feed.post";
 
 const client = await (async () => {
   const login = async () => {
